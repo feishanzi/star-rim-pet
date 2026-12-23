@@ -1091,12 +1091,25 @@
       flex: 0 0 auto;
       width: 100%;
       padding: 9px 10px calc(10px + env(safe-area-inset-bottom, 0px));
-      background: rgba(252, 250, 247, 0.94);
+      background: var(--topbar-bg);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      border-top: 1px solid rgba(38, 46, 54, 0.08);
-      box-shadow: 0 -6px 22px rgba(24, 30, 42, 0.08);
+      border-top: 1px solid var(--sheet-border);
+      box-shadow: 0 -6px 22px rgba(24, 30, 42, 0.12);
       z-index: 40;
+    }
+    body:not(.capture-mode) .chat-topbar {
+      padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 7px;
+    }
+    body:not(.capture-mode) .chat-title-wrap {
+      gap: 6px;
+      min-width: 0;
+    }
+    body:not(.capture-mode) .turn-text-plain {
+      font-size: 10.5px;
+      flex-shrink: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .mobile-dock-top {
       display: flex;
@@ -1118,9 +1131,9 @@
     .mobile-dock-clips::-webkit-scrollbar { display: none; }
     .m-pill {
       flex: 0 0 auto;
-      border: 1px solid rgba(38, 46, 54, 0.11);
-      background: rgba(255, 255, 255, 0.92);
-      color: #2b3440;
+      border: 1px solid var(--chip-border);
+      background: var(--chip-bg);
+      color: var(--text-primary);
       border-radius: 999px;
       padding: 6px 11px;
       font-size: 12px;
@@ -1136,8 +1149,9 @@
       border-color: transparent;
     }
     .m-pill.ghost {
-      background: rgba(38, 46, 54, 0.06);
-      border-color: transparent;
+      background: var(--pill-bg);
+      border-color: var(--chip-border);
+      color: var(--text-primary);
       font-size: 11.5px;
       padding: 5px 10px;
     }
@@ -1327,7 +1341,7 @@
                 <div class="cute-title" style="font-size:14.5px;">
                   <span class="en">Star Rim Pet ✦&nbsp;</span><span class="zh">互动舞台</span>
                 </div>
-                <span class="turn-text-plain">WebGL · Jetpack Compose AGSL</span>
+                <span class="turn-text-plain">3D SDF · 60fps</span>
               </div>
               <button class="icon-btn-clean" onclick="openAuditSheet()" title="组件信息" style="font-size:14px;">⚡</button>
             </div>
