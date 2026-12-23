@@ -1038,6 +1038,149 @@
     box-shadow: none;
   }
 
+  /* Mobile Quick-Action Dock (hidden on desktop & capture mode) */
+  .mobile-dock { display: none; }
+  .mobile-drawer-backdrop { display: none; }
+  .mobile-drawer-close { display: none; }
+
+  @media (max-width: 860px) {
+    body:not(.capture-mode) {
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      padding: 0;
+      gap: 0;
+      height: 100dvh;
+      min-height: 100dvh;
+      overflow: hidden;
+    }
+    body:not(.capture-mode) .phone-stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      gap: 0;
+    }
+    body:not(.capture-mode) .xiaomi-bezel {
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    body:not(.capture-mode) .xiaomi-bezel::before,
+    body:not(.capture-mode) .xiaomi-bezel::after,
+    body:not(.capture-mode) .status-bar,
+    body:not(.capture-mode) .home-pill,
+    body:not(.capture-mode) .caption-bar {
+      display: none !important;
+    }
+    body:not(.capture-mode) .phone-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    body:not(.capture-mode) .floating-input-anchor {
+      bottom: 10px !important;
+    }
+    body:not(.capture-mode) .mobile-dock {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 0 0 auto;
+      width: 100%;
+      padding: 9px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+      background: rgba(252, 250, 247, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid rgba(38, 46, 54, 0.08);
+      box-shadow: 0 -6px 22px rgba(24, 30, 42, 0.08);
+      z-index: 40;
+    }
+    .mobile-dock-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .mobile-dock-top::-webkit-scrollbar { display: none; }
+    .mobile-dock-clips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 1px;
+    }
+    .mobile-dock-clips::-webkit-scrollbar { display: none; }
+    .m-pill {
+      flex: 0 0 auto;
+      border: 1px solid rgba(38, 46, 54, 0.11);
+      background: rgba(255, 255, 255, 0.92);
+      color: #2b3440;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+    }
+    .m-pill:active { transform: scale(0.95); }
+    .m-pill.active, .m-pill.on {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+    }
+    .m-pill.ghost {
+      background: rgba(38, 46, 54, 0.06);
+      border-color: transparent;
+      font-size: 11.5px;
+      padding: 5px 10px;
+    }
+
+    /* Slide-up Studio Drawer on Mobile */
+    body:not(.capture-mode) .mobile-drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 24, 32, 0.36);
+      z-index: 90;
+    }
+    body:not(.capture-mode) .mobile-drawer-backdrop.open { display: block; }
+    body:not(.capture-mode) .studio-panel {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      max-height: 78dvh;
+      border-radius: 24px 24px 0 0;
+      z-index: 100;
+      transform: translateY(105%);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 -14px 42px rgba(18, 24, 32, 0.24);
+    }
+    body:not(.capture-mode) .studio-panel.mobile-open {
+      transform: translateY(0);
+    }
+    body:not(.capture-mode) .mobile-drawer-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      background: rgba(38, 46, 54, 0.08);
+      color: #2b3440;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  }
 </style>
 </head>
 <body>
@@ -1047,6 +1190,7 @@
     <div class="panel-header">
       <div class="panel-brand">Star Rim Pet ✦</div>
       <span class="panel-badge">WebGL 3D · Live Demo</span>
+      <button class="mobile-drawer-close" onclick="toggleMobileStudio(false)">✕ 收起</button>
     </div>
 
     <div class="section">
@@ -1324,6 +1468,38 @@
     </div>
     <div class="caption-bar" id="toastHint">✨ 戳 / 拖输入框顶部的 3D 小四角星，或在左侧预览全部圣诞 / 冰雪 / 春节动效 ✦</div>
   </div>
+
+  <!-- MOBILE QUICK-ACTION DOCK (Thumb-Friendly 1-Tap Animation Switcher on Phones) -->
+  <div class="mobile-drawer-backdrop" id="mobileDrawerBackdrop" onclick="toggleMobileStudio(false)"></div>
+  <nav class="mobile-dock" id="mobileDock" aria-label="Mobile Animation Controls">
+    <div class="mobile-dock-top">
+      <button class="m-pill on" id="mBtnXmas" onclick="mobileToggleChristmas()">🎄 圣诞模式</button>
+      <button class="m-pill on" id="mBtnSnow" onclick="mobileToggleSnow()">❄️ 飘雪</button>
+      <button class="m-pill ghost" onclick="mobileCycleSkin()">🎨 换肤</button>
+      <button class="m-pill ghost" onclick="triggerSnowBounce(1)">⌨️ 震雪</button>
+      <button class="m-pill ghost" onclick="toggleMobileStudio(true)">⚙️ 更多设置</button>
+    </div>
+    <div class="mobile-dock-clips" id="mobileClipRow">
+      <button class="m-pill" onclick="mobilePlayClip('XMAS_TREE_TOPPER', this)">🎄 圣诞树倒塌</button>
+      <button class="m-pill" onclick="mobilePlayClip('XMAS_WREATH_PEEK', this)">🎀 花环钻洞</button>
+      <button class="m-pill" onclick="mobilePlayClip('SNOWMAN', this)">🦌 小鹿 / 雪人</button>
+      <button class="m-pill" onclick="mobilePlayClip('STACK_TOWER', this)">🐾 垒雪塔</button>
+      <button class="m-pill" onclick="mobilePlayClip('CNY_COUPLET', this)">⛄ 新年快乐</button>
+      <button class="m-pill" onclick="mobilePlayClip('PC_FIRE_WORK', this)">💻 电脑着火</button>
+      <button class="m-pill" onclick="mobilePlayClip('FROZEN', this)">🧊 覆雪结冰</button>
+      <button class="m-pill" onclick="mobilePlayClip('GLASS_NUZZLE', this)">🥺 贴屏蹭蹭</button>
+      <button class="m-pill" onclick="mobilePlayClip('COOL_SHADES', this)">🕶️ 酷墨镜</button>
+      <button class="m-pill" onclick="mobilePlayClip('MUSIC_VIBE', this)">🎵 音符蹦</button>
+      <button class="m-pill" onclick="mobilePlayClip('BELLY_SLIDE', this)">⛷️ 肚皮滑冰</button>
+      <button class="m-pill" onclick="mobilePlayClip('SNOWBALL_KICK', this)">⛳ 踢雪球</button>
+      <button class="m-pill" onclick="mobilePlayClip('SNOWBALL_JUGGLE', this)">🤹 顶球杂耍</button>
+      <button class="m-pill" onclick="mobilePlayClip('SNOW_PUSH_MISCHIEF', this)">😈 铲雪崩</button>
+      <button class="m-pill" onclick="mobilePlayClip('SNOW_HIDE_PEEK', this)">🫧 钻雪堆</button>
+      <button class="m-pill" onclick="mobilePlayClip('STAR_BALLET_SPIN', this)">🌀 转圈圈</button>
+      <button class="m-pill" onclick="mobilePlayClip('MOCHI_YAWN_NAP', this)">🥱 伸懒腰</button>
+      <button class="m-pill" onclick="mobilePlayClip('FROZEN_SWEAT_DROP', this)">💧 汗滴结冰</button>
+    </div>
+  </nav>
 
 <script>
 // ========== 1. SKIN & THEME ENGINE (Synced 1:1 with real v3 Color.kt!) ==========
@@ -6815,23 +6991,53 @@ function animate(now) {
   const elapsed = Math.min(0.05, Math.max(0, (now - lastAnimNow) / 1000));
   lastAnimNow = now;
   animAccum += elapsed;
-  if (animAccum >= FIXED_TICK_DT * 0.85) {
-    let steps = 0;
-    while (animAccum >= FIXED_TICK_DT && steps < 3) {
-      stepSimulationTick();
-      animAccum -= FIXED_TICK_DT;
-      steps++;
-    }
-    if (steps === 0) {
-      stepSimulationTick();
-      animAccum = 0;
-    }
+  // 严格锁定 60.000 Hz 物理步进：无论 60Hz / 90Hz / 120Hz / 144Hz / 240Hz 显示器都严格保持 1.0x 原速！
+  let steps = 0;
+  while (animAccum >= FIXED_TICK_DT && steps < 4) {
+    stepSimulationTick();
+    animAccum -= FIXED_TICK_DT;
+    steps++;
   }
   requestAnimationFrame(animate);
 }
 
+// Mobile Quick-Action Dock Helpers
+const MOBILE_SKIN_ORDER = ['hawthorn', 'cashmere', 'seasalt', 'cherry'];
+let mobileSkinIdx = 0;
+function toggleMobileStudio(open) {
+  const panel = document.querySelector('.studio-panel');
+  const bd = document.getElementById('mobileDrawerBackdrop');
+  if (!panel || !bd) return;
+  panel.classList.toggle('mobile-open', !!open);
+  bd.classList.toggle('open', !!open);
+}
+function mobilePlayClip(clipName, btn) {
+  document.querySelectorAll('#mobileClipRow .m-pill').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  requestPetClip(clipName);
+}
+function mobileToggleChristmas() {
+  toggleChristmas();
+  const b = document.getElementById('mBtnXmas');
+  if (b) b.classList.toggle('on', christmasMode);
+}
+function mobileToggleSnow() {
+  toggleSnow();
+  const b = document.getElementById('mBtnSnow');
+  if (b) b.classList.toggle('on', snowEnabled);
+}
+function mobileCycleSkin() {
+  mobileSkinIdx = (mobileSkinIdx + 1) % MOBILE_SKIN_ORDER.length;
+  applySkin(MOBILE_SKIN_ORDER[mobileSkinIdx]);
+}
+
 const manualCaptureMode = (new URLSearchParams(window.location.search).get('manual') === '1');
 window.addEventListener('resize', resizeCanvases);
+window.addEventListener('load', resizeCanvases);
+if (typeof ResizeObserver !== 'undefined') {
+  const ps = document.getElementById('phoneScreen');
+  if (ps) new ResizeObserver(resizeCanvases).observe(ps);
+}
 resizeCanvases();
 if (!manualCaptureMode) {
   stepSimulationTick();
