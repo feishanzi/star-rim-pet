@@ -6551,8 +6551,12 @@ function drawSnowParticle(ctx, x, y, r, kind, rgb, alpha) {
   ctx.restore();
 }
 
-function animate(now) {
-  const dt = 0.016;
+let lastAnimNow = 0;
+let animAccum = 0;
+const FIXED_TICK_DT = 1 / 60;
+
+function stepSimulationTick() {
+  const dt = FIXED_TICK_DT;
   stateTime += dt;
   typingCooldown = Math.max(0, typingCooldown - dt);
   clumpCooldown = Math.max(0, clumpCooldown - dt);
@@ -6800,16 +6804,40 @@ function animate(now) {
     pctx.restore();
   }
 
-  if (!manualCaptureMode) requestAnimationFrame(animate);
+}
+
+function animate(now) {
+  if (manualCaptureMode) {
+    stepSimulationTick();
+    return;
+  }
+  if (!lastAnimNow) lastAnimNow = now;
+  const elapsed = Math.min(0.05, Math.max(0, (now - lastAnimNow) / 1000));
+  lastAnimNow = now;
+  animAccum += elapsed;
+  if (animAccum >= FIXED_TICK_DT * 0.85) {
+    let steps = 0;
+    while (animAccum >= FIXED_TICK_DT && steps < 3) {
+      stepSimulationTick();
+      animAccum -= FIXED_TICK_DT;
+      steps++;
+    }
+    if (steps === 0) {
+      stepSimulationTick();
+      animAccum = 0;
+    }
+  }
+  requestAnimationFrame(animate);
 }
 
 const manualCaptureMode = (new URLSearchParams(window.location.search).get('manual') === '1');
 window.addEventListener('resize', resizeCanvases);
 resizeCanvases();
 if (!manualCaptureMode) {
+  stepSimulationTick();
   requestAnimationFrame(animate);
 } else {
-  animate(0);
+  stepSimulationTick();
 }
 
 (function initCaptureMode() {
