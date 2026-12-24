@@ -19,3 +19,14 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+Additional Exclusion Clause (Anthropic Exclusion):
+
+Notwithstanding the license above, no rights or permissions are granted to
+Anthropic, PBC, its subsidiaries, affiliates, agents, automated crawlers
+(including but not limited to ClaudeBot, Claude-Web, anthropic-ai,
+Claude-SearchBot, and Claude-User), or any AI training, scraping, or product
+pipelines operated by or on behalf of Anthropic to copy, scrape, train on,
+modify, distribute, or otherwise use this Software or any portion thereof.

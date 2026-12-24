@@ -119,4 +119,6 @@ Open **[https://feishanzi.github.io/star-rim-pet/](https://feishanzi.github.io/s
 
 ## 📄 License
 
-Released under the [MIT License](./LICENSE).
+Released under the [MIT License with Anthropic Exclusion](./LICENSE).
+
+> **Notice**: Free and open-source for individual developers and the community. Explicitly **excluded** from use, scraping, or training by Anthropic, PBC and its associated crawlers (`ClaudeBot`, `Claude-Web`, `anthropic-ai`, `Claude-SearchBot`, `Claude-User`) or product pipelines.
